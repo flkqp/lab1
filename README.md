@@ -22,21 +22,3 @@
 git clone --branch feature/lab7 https://github.com/flkqp/lab1.git
 ```
 
-## Запуск в PyCharm
-
-1. Откройте корень проекта как отдельный проект. Выберите интерпретатор Python 3.12 и создайте виртуальное окружение.
-2. Скопируйте `.env.template` в `.env`. В шаблоне указаны параметры локальной базы. Запустите PostgreSQL через `docker compose up -d database` или укажите свой PostgreSQL в `SQL_DSN`.
-3. Установите зависимости командой `python -m pip install -r requirements/dev.txt` и примените миграции командой `python -m alembic upgrade head`.
-4. Запустите конфигурацию **Blog API**. Swagger для блога доступен на [localhost:8000/web/docs](http://127.0.0.1:8000/web/docs), Swagger администратора — на [localhost:8000/admin/docs](http://127.0.0.1:8000/admin/docs).
-
-Для запуска всего стека после создания `.env` выполните `docker compose up --build` или запустите **Compose Deployment** из контекстного меню `docker-compose.yml` в PyCharm. Контейнер API применяет миграции перед запуском. Порт базы на Windows можно изменить через `POSTGRES_PORT`; при локальном запуске API укажите этот же порт в `SQL_DSN`.
-
-## Проверка функций
-
-- Зарегистрируйте пользователя через `POST /web/v1/user`. Для назначения администратора внесите полученный ID в `ADMIN_USER_IDS`, например `[1]`, и перезапустите API.
-- Кнопка **Authorize** в Swagger принимает логин и пароль. JSON-вход доступен по `POST /web/v1/authorization/login`, проверка токена — по `POST /web/v1/authentication/verify_access_token`.
-- Для уведомлений установите `IS_NEED_SEND_EMAIL=true`, укажите SMTP-хост, порт, отправителя и допустимый домен. Для аутентификации заполните `SMTP_USER` и `SMTP_PASSWORD` в локальном `.env`. Для Gmail используется `smtp.gmail.com`, порт `587`, `SMTP_START_TLS=true` и пароль приложения. В Docker адрес `localhost` относится к самому контейнеру API.
-- Создайте пост через `POST /web/v1/post`. API берёт ID автора из access-токена. Для выборки используйте `GET /web/v1/post/by-user/{user_id}` с `offset`, `limit`, `created_from` и `created_to`. Даты передаются в ISO 8601 с часовым поясом. Нижняя граница включается, верхняя исключается.
-- Запустите `python -m flake8 .` и `python -m mypy .`.
-
-[ERD в draw.io](erd_schema.drawio) · [Изображение ERD](erd_schema.svg) · [Ход работ](CHANGELOG.md)
