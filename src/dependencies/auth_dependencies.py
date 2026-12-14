@@ -35,16 +35,10 @@ async def get_current_user(
         headers={'WWW-Authenticate': 'Bearer'},
     )
 
-    payload = CommonUtils.decode_jwt_token(token)
-
-    if payload is None or payload.get('type') != 'access':
+    ids = CommonUtils.read_token_ids(token, 'access')
+    if ids is None:
         raise credentials_exception
-
-    try:
-        user_id = int(payload.get('sub'))
-        token_id = int(payload.get('jti'))
-    except (ValueError, TypeError):
-        raise credentials_exception
+    user_id, token_id = ids
 
     token_record = await access_token_repository.get_by_id(token_id)
 

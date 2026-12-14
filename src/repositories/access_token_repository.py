@@ -42,4 +42,3 @@ class AccessTokenRepository:
             AccessTokenModel.id == token_id
         )
         await self._async_db_session.execute(statement)
-

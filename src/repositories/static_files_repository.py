@@ -1,5 +1,3 @@
-from pathlib import Path
-
 from settings import app_settings
 
 

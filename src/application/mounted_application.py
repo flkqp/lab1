@@ -9,7 +9,9 @@ from src.builtin_types.session_middleware import SessionMiddleware
 from src.routers.custom_router import CustomRouter
 
 
-async def validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
+async def validation_error(request: Request, exc: Exception) -> JSONResponse:
+    if not isinstance(exc, RequestValidationError):
+        raise exc
     CustomLogger.warning('Ошибка валидации запроса')
     return JSONResponse(
         status_code=422,
@@ -23,7 +25,7 @@ async def validation_error(request: Request, exc: RequestValidationError) -> JSO
     )
 
 
-async def integrity_error(request: Request, exc: IntegrityError) -> JSONResponse:
+async def integrity_error(request: Request, exc: Exception) -> JSONResponse:
     CustomLogger.warning('Ограничение базы данных')
     return JSONResponse(status_code=409, content={'detail': 'Данные конфликтуют с существующей записью'})
 

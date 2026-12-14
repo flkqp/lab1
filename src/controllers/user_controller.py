@@ -8,13 +8,13 @@ class UserController:
     def __init__(self, repository: UserRepository):
         self.repository = repository
 
-    async def get_user_by_id(self, user_id: int):
+    async def get_user_by_id(self, user_id: int) -> UserFullDto | None:
         return await self.repository.get_one_full_by_id(user_id)
 
-    async def get_user_many(self):
+    async def get_user_many(self) -> list[UserFullDto]:
         return await self.repository.get_all()
 
-    async def create_user(self, user: UserFullDto):
+    async def create_user(self, user: UserFullDto) -> UserFullDto:
         user.id = None
         user.password = CommonUtils.hash_password(user.password)
         return await self.repository.upsert(user)

@@ -18,7 +18,7 @@ class AppSettings(BaseSettings):
     HOST: str = '0.0.0.0'
     PORT: int = 8000
     SWAGGER_TITLE: str = 'Blog API'
-    APP_VERSION: str = '6.0.0'
+    APP_VERSION: str = '7.0.0'
     ROOT_PATH: str = ''
     IS_DEBUG: bool = False
     ADMIN_USER_IDS: list[int] = Field(default_factory=list)
