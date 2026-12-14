@@ -1,6 +1,10 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, status
+from fastapi import Depends, status
+from fastapi.security import OAuth2PasswordRequestForm
+
+from src.dependencies.auth_dependencies import require_admin
+from src.schemas.data_transfer_objects.user_full_dto import UserFullDto
 
 from src.controllers import AuthController
 from src.dependencies.controllers_dependencies import get_auth_controller
@@ -12,11 +16,10 @@ from src.schemas.data_transfer_objects import (
     VerifyAccessTokenResponseDto,
 )
 
+from .custom_router import CustomRouter
 
-auth_router = APIRouter(
-    prefix='/auth',
-    tags=['Авторизация'],
-)
+
+auth_router = CustomRouter('/auth', 'Авторизация', 'Вход и управление токенами')
 
 
 @auth_router.post(
@@ -31,6 +34,14 @@ async def login(
     ],
 ):
     return await controller.login(credentials)
+
+
+@auth_router.post('/token', response_model=TokenDto)
+async def login_with_form(
+    form: Annotated[OAuth2PasswordRequestForm, Depends()],
+    controller: Annotated[AuthController, Depends(get_auth_controller)],
+) -> TokenDto:
+    return await controller.login(LoginRequestDto(login=form.username, password=form.password))
 
 
 @auth_router.post(
@@ -80,6 +91,7 @@ async def logout(
     status_code=status.HTTP_200_OK,
 )
 async def delete_expired_tokens(
+    admin: Annotated[UserFullDto, Depends(require_admin)],
     controller: Annotated[
         AuthController,
         Depends(get_auth_controller),

@@ -4,15 +4,18 @@ from typing import Annotated
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 
+from settings import app_settings
+from src.builtin_types.session import external_request_session
 from src.dependencies.repositories_dependencies import (
     get_access_token_repository,
     get_user_repository,
 )
 from src.repositories import AccessTokenRepository, UserRepository
+from src.schemas.data_transfer_objects import UserFullDto
 from src.utils.common_utils import CommonUtils
 
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl='/auth/login')
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl=app_settings.ROOT_PATH.rstrip('/') + '/auth/token')
 
 
 async def get_current_user(
@@ -25,7 +28,7 @@ async def get_current_user(
         AccessTokenRepository,
         Depends(get_access_token_repository),
     ],
-):
+) -> UserFullDto:
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail='Не удалось проверить токен',
@@ -53,4 +56,13 @@ async def get_current_user(
     if user is None:
         raise credentials_exception
 
+    session = external_request_session.get()
+    if session is not None:
+        session.user_id = user_id
+    return user
+
+
+async def require_admin(user: Annotated[UserFullDto, Depends(get_current_user)]) -> UserFullDto:
+    if user.id not in app_settings.ADMIN_USER_IDS:
+        raise HTTPException(status_code=403, detail='Требуются права администратора')
     return user

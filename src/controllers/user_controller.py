@@ -19,7 +19,9 @@ class UserController:
         user.password = CommonUtils.hash_password(user.password)
         return await self.repository.upsert(user)
 
-    async def update_user(self, user_id: int, user: UserFullDto):
+    async def update_user(self, user_id: int, user: UserFullDto) -> UserFullDto | None:
+        if await self.get_user_by_id(user_id) is None:
+            return None
         user.id = user_id
         user.password = CommonUtils.hash_password(user.password)
         return await self.repository.upsert(user)
