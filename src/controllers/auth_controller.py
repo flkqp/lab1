@@ -112,7 +112,7 @@ class AuthController:
 
         return user, token_record
 
-    async def login(self, credentials: LoginRequestDto) -> TokenDto:
+    async def login(self, credentials: LoginRequestDto) -> tuple[TokenDto, str, str]:
         """Проверяет логин и пароль и выдаёт пару токенов."""
 
         user = await self.user_repository.get_user_by_login(
@@ -134,7 +134,8 @@ class AuthController:
         if session is not None:
             session.user_id = user.id
         CustomLogger.info('Успешный вход')
-        return await self._create_tokens(user.id)
+        tokens = await self._create_tokens(user.id)
+        return tokens, user.username, user.email
 
     async def verify_access_token(
         self,
