@@ -6,7 +6,8 @@ from .common_factories import get_sqlalchemy_async_session_generator
 
 db_engine = create_async_engine(
     app_settings.SQL_DSN,
-    echo=True,
+    echo=app_settings.IS_DEBUG,
+    hide_parameters=True,
     pool_pre_ping=True,
 )
 

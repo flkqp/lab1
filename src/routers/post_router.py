@@ -1,18 +1,17 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Path, status
+from fastapi import Depends, HTTPException, Path, status
 
 from src.controllers import PostController
 from src.dependencies.auth_dependencies import get_current_user
 from src.dependencies.controllers_dependencies import get_post_controller
 from src.schemas.data_transfer_objects import PostFullDto
 
+from .custom_router import CustomRouter
 
-post_router = APIRouter(
-    prefix='/post',
-    tags=['Посты'],
-)
+
+post_router = CustomRouter('/post', 'Посты', 'Чтение и редактирование публикаций')
 
 
 @post_router.get('/many', response_model=list[PostFullDto])

@@ -3,6 +3,8 @@ from datetime import datetime, timedelta, timezone
 from fastapi import HTTPException, status
 
 from settings import app_settings
+from src.builtin_types.custom_logger import CustomLogger
+from src.builtin_types.session import external_request_session
 from src.repositories import (
     AccessTokenRepository,
     RefreshTokenRepository,
@@ -121,12 +123,17 @@ class AuthController:
             credentials.password,
             user.password,
         ):
+            CustomLogger.warning('Неудачный вход')
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail='Неверный логин или пароль',
                 headers={'WWW-Authenticate': 'Bearer'},
             )
 
+        session = external_request_session.get()
+        if session is not None:
+            session.user_id = user.id
+        CustomLogger.info('Успешный вход')
         return await self._create_tokens(user.id)
 
     async def verify_access_token(
