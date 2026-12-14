@@ -1,8 +1,10 @@
 from typing import Annotated
 
-from fastapi import Depends, status
+from fastapi import BackgroundTasks, Depends, status
 from fastapi.security import OAuth2PasswordRequestForm
 
+from settings import app_settings
+from src.background_tasks.send_login_email_message_task import send_login_email_message_task
 from src.dependencies.auth_dependencies import require_admin
 from src.schemas.data_transfer_objects.user_full_dto import UserFullDto
 
@@ -22,26 +24,38 @@ from .custom_router import CustomRouter
 auth_router = CustomRouter('/auth', 'Авторизация', 'Вход и управление токенами')
 
 
+async def login_response(
+    credentials: LoginRequestDto, controller: AuthController, tasks: BackgroundTasks,
+) -> TokenDto:
+    tokens, username, email = await controller.login(credentials)
+    if app_settings.IS_NEED_SEND_EMAIL:
+        tasks.add_task(send_login_email_message_task, email, username)
+    return tokens
+
+
 @auth_router.post(
     '/login',
     response_model=TokenDto,
 )
 async def login(
     credentials: LoginRequestDto,
+    tasks: BackgroundTasks,
     controller: Annotated[
         AuthController,
         Depends(get_auth_controller),
     ],
 ):
-    return await controller.login(credentials)
+    return await login_response(credentials, controller, tasks)
 
 
 @auth_router.post('/token', response_model=TokenDto)
 async def login_with_form(
     form: Annotated[OAuth2PasswordRequestForm, Depends()],
+    tasks: BackgroundTasks,
     controller: Annotated[AuthController, Depends(get_auth_controller)],
 ) -> TokenDto:
-    return await controller.login(LoginRequestDto(login=form.username, password=form.password))
+    credentials = LoginRequestDto(login=form.username, password=form.password)
+    return await login_response(credentials, controller, tasks)
 
 
 @auth_router.post(
