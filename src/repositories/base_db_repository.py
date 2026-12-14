@@ -6,10 +6,10 @@ from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.interfaces.repositories import BaseRepositoryInterface
-from src.models import MixinAutoIdModel
+from src.models.mixin_soft_delete_model import SoftDeleteModel
 from src.schemas.common import BaseSchema
 
-ModelType = TypeVar('ModelType', bound=MixinAutoIdModel)
+ModelType = TypeVar('ModelType', bound=SoftDeleteModel)
 FullSchema = TypeVar('FullSchema', bound=BaseSchema)
 ShortSchema = TypeVar('ShortSchema', bound=BaseSchema)
 
@@ -17,11 +17,9 @@ ShortSchema = TypeVar('ShortSchema', bound=BaseSchema)
 class BaseDbRepository(
     BaseRepositoryInterface,
     Generic[ModelType, FullSchema, ShortSchema],
-
-
 ):
     """Базовый репозиторий для работы с БД."""
-    async def get_all(self):
+    async def get_all(self) -> list[FullSchema]:
         statement = select(self._model_type).where(
             self._model_type.is_deleted.is_(False)
         )
@@ -37,7 +35,7 @@ class BaseDbRepository(
         model_type: Type[ModelType],
         full_schema_type: Type[FullSchema],
         short_schema_type: Type[ShortSchema],
-    ):
+    ) -> None:
         self._async_db_session = async_db_session
         self._model_type = model_type
         self._full_schema_type = full_schema_type

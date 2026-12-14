@@ -82,16 +82,10 @@ class AuthController:
     ):
         """Проверяет JWT и возвращает пользователя."""
 
-        payload = CommonUtils.decode_jwt_token(token)
-
-        if payload is None or payload.get('type') != expected_type:
+        ids = CommonUtils.read_token_ids(token, expected_type)
+        if ids is None:
             raise self._unauthorized()
-
-        try:
-            user_id = int(payload.get('sub'))
-            token_id = int(payload.get('jti'))
-        except (ValueError, TypeError):
-            raise self._unauthorized()
+        user_id, token_id = ids
 
         if expected_type == 'access':
             token_record = await self.access_token_repository.get_by_id(

@@ -4,6 +4,9 @@ from typing import Optional
 from sqlalchemy import Boolean, Integer, TIMESTAMP, text
 from sqlalchemy.orm import Mapped, mapped_column
 
+from .base import Base
+from .mixin_auto_id_model import MixinAutoIdModel
+
 
 class MixinSoftDeleteModel:
     """Миксин для мягкого удаления."""
@@ -32,3 +35,7 @@ class MixinSoftDeleteModel:
         comment='Время удаления',
         sort_order=102,
     )
+
+
+class SoftDeleteModel(Base, MixinAutoIdModel, MixinSoftDeleteModel):
+    __abstract__ = True

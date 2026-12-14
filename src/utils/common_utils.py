@@ -68,6 +68,16 @@ class CommonUtils:
             return None
 
     @staticmethod
+    def read_token_ids(token: str, expected_type: str) -> tuple[int, int] | None:
+        payload = CommonUtils.decode_jwt_token(token)
+        if payload is None or payload.get('type') != expected_type:
+            return None
+        try:
+            return int(payload['sub']), int(payload['jti'])
+        except (KeyError, ValueError, TypeError):
+            return None
+
+    @staticmethod
     def create_access_token(user_id: int, token_id: int) -> str:
         return CommonUtils.create_jwt_token(
             subject=str(user_id),

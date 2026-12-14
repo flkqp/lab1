@@ -2,12 +2,10 @@ from sqlalchemy import String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from settings import app_settings
-from .base import Base
-from .mixin_auto_id_model import MixinAutoIdModel
-from .mixin_soft_delete_model import MixinSoftDeleteModel
+from .mixin_soft_delete_model import SoftDeleteModel
 
 
-class UserModel(Base, MixinAutoIdModel, MixinSoftDeleteModel):
+class UserModel(SoftDeleteModel):
     """Модель пользователя."""
 
     __tablename__ = 'user'
